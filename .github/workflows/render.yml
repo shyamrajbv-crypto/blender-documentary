@@ -80,9 +80,23 @@ jobs:
           if [ "${{ steps.cache-blender.outputs.cache-hit }}" != "true" ]; then
             mkdir -p "${{ runner.temp }}/blender"
             TARBALL="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-            URL="https://download.blender.org/release/Blender${BLENDER_SERIES}/${TARBALL}"
-            echo "Downloading ${URL}"
-            curl -fSL "${URL}" -o "${{ runner.temp }}/${TARBALL}"
+            DOWNLOADED=0
+            for BASE in \
+              "https://mirrors.ocf.berkeley.edu/blender/release" \
+              "https://mirror.clarkson.edu/blender/release" \
+              "https://ftp.halifax.rwth-aachen.de/blender/release" \
+              "https://download.blender.org/release"; do
+              URL="${BASE}/Blender${BLENDER_SERIES}/${TARBALL}"
+              echo "Trying ${URL}"
+              if curl -fSL --retry 2 --connect-timeout 15 "${URL}" -o "${{ runner.temp }}/${TARBALL}"; then
+                DOWNLOADED=1
+                break
+              fi
+            done
+            if [ "${DOWNLOADED}" != "1" ]; then
+              echo "ERROR: Could not download ${TARBALL} from any mirror."
+              exit 1
+            fi
             tar -xf "${{ runner.temp }}/${TARBALL}" -C "${{ runner.temp }}/blender" --strip-components=1
             rm -f "${{ runner.temp }}/${TARBALL}"
           fi
