@@ -1,0 +1,280 @@
+name: Winton 669 (4 Locations, 24 Characters, Beat-Synced @ 39s Drop)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "proof (15 stills) | draft (540x960, 20 workers) | final (1080x1920, 20 workers)"
+        type: choice
+        default: proof
+        options:
+          - proof
+          - draft
+          - final
+      workers:
+        description: "Parallel workers (max 20 on free tier)"
+        type: number
+        default: 20
+
+env:
+  BLENDER_VERSION: "5.2.6"
+  BLENDER_SERIES: "5.2"
+  KIT_URL: "https://guide.nocodehack.io/3d-documentary/3d-documentary-starter-kit.zip"
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      items: ${{ steps.plan.outputs.items }}
+      w: ${{ steps.plan.outputs.w }}
+      h: ${{ steps.plan.outputs.h }}
+      sub: ${{ steps.plan.outputs.sub }}
+      fps: ${{ steps.plan.outputs.fps }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache starter kit assets
+        id: cache-kit
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/starter-kit
+          key: starter-kit-v1
+
+      - name: Fetch starter kit if needed
+        run: |
+          if [ "${{ steps.cache-kit.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "${{ runner.temp }}/starter-kit"
+            curl -fSL "${KIT_URL}" -o "${{ runner.temp }}/starter-kit.zip"
+            unzip -q -o "${{ runner.temp }}/starter-kit.zip" -d "${{ runner.temp }}/starter-kit"
+            rm -f "${{ runner.temp }}/starter-kit.zip"
+          fi
+
+      - name: Cache Blender 5.2
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64-v1
+
+      - name: Install Blender if needed
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libx11-6 libxi6 libxrender1 libxkbcommon0 libgl1 libsm6 libice6 \
+            libxext6 libxxf86vm1 libxfixes3 libegl1 libdbus-1-3 xz-utils
+          if [ "${{ steps.cache-blender.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "${{ runner.temp }}/blender"
+            TARBALL="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+            for BASE in \
+              "https://mirrors.ocf.berkeley.edu/blender/release" \
+              "https://mirror.clarkson.edu/blender/release" \
+              "https://ftp.halifax.rwth-aachen.de/blender/release" \
+              "https://download.blender.org/release"; do
+              if curl -fSL --retry 2 --connect-timeout 15 "${BASE}/Blender${BLENDER_SERIES}/${TARBALL}" -o "${{ runner.temp }}/${TARBALL}"; then
+                break
+              fi
+            done
+            tar -xf "${{ runner.temp }}/${TARBALL}" -C "${{ runner.temp }}/blender" --strip-components=1
+            rm -f "${{ runner.temp }}/${TARBALL}"
+          fi
+          echo "BLENDER=${{ runner.temp }}/blender/blender" >> "$GITHUB_ENV"
+
+      - name: Export hero_man.glb & bake PBR textures
+        run: |
+          mkdir -p winton-669/assets winton-669/textures
+          "$BLENDER" -b "${{ runner.temp }}/starter-kit/3d-documentary-starter-kit/free_man.blend" \
+            --python-exit-code 1 -P winton-669/export_hero_man.py -- winton-669/assets/hero_man.glb
+          python3 -m pip install -q numpy scipy pillow
+          python3 winton-669/scripts/make_textures.py winton-669/textures
+
+      - name: Build job manifest
+        id: plan
+        env:
+          MODE: ${{ inputs.mode }}
+          WORKERS: ${{ inputs.workers }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mode = os.environ["MODE"]
+          workers = max(1, min(20, int(os.environ["WORKERS"])))
+          shots = json.load(open("winton-669/shots.json"))["shots"]
+
+          if mode == "proof":
+              w, h, sub, fps = 540, 960, 1, 24
+              items = [s["id"] for s in shots]
+              manifest = {s["id"]: [{"global_idx": i, "shot_id": s["id"], "look": s["look"], "local_frame": max(0, int(float(s["proof_t"]) * fps))}] for i, s in enumerate(shots)}
+          else:
+              w, h, sub, fps = (540, 960, 1, 24) if mode == "draft" else (1080, 1920, 2, 24)
+              all_frames = []
+              g = 0
+              for s in shots:
+                  cnt = max(1, round((float(s["end"]) - float(s["start"])) * fps))
+                  for lf in range(cnt):
+                      all_frames.append({"global_idx": g, "shot_id": s["id"], "look": s["look"], "local_frame": lf})
+                      g += 1
+              n = len(all_frames)
+              manifest = {str(wi): all_frames[(wi*n)//workers : ((wi+1)*n)//workers] for wi in range(workers)}
+              items = [str(wi) for wi in range(workers) if manifest[str(wi)]]
+              print(f"Planned {n} frames across {len(items)} workers (~{n/len(items):.1f}/worker)")
+
+          os.makedirs("winton-669/plan", exist_ok=True)
+          json.dump(manifest, open("winton-669/plan/manifest.json", "w"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"items={json.dumps(items)}\n")
+              fh.write(f"w={w}\nh={h}\nsub={sub}\nfps={fps}\n")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winton-prep
+          path: |
+            winton-669/assets/
+            winton-669/textures/
+            winton-669/plan/manifest.json
+          retention-days: 3
+
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        item: ${{ fromJson(needs.prep.outputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: winton-prep
+          path: winton-669
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache Playwright Chromium & Three.js
+        id: cache-web
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            winton-669/node_modules
+          key: molai-web-three0188-v1
+
+      - name: Install Three.js & Playwright Chromium if needed
+        working-directory: winton-669
+        run: |
+          if [ ! -d node_modules/three ]; then
+            npm init -y >/dev/null 2>&1 || true
+            npm install --no-audit --no-fund three@0.188 playwright >/dev/null
+          fi
+          if [ "${{ steps.cache-web.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install chromium
+          fi
+          npx playwright install-deps chromium >/dev/null 2>&1 || true
+
+      - name: Render ${{ matrix.item }} (${{ inputs.mode }})
+        working-directory: winton-669
+        run: |
+          mkdir -p out_frames
+          QS="w=${{ needs.prep.outputs.w }}&h=${{ needs.prep.outputs.h }}&sub=${{ needs.prep.outputs.sub }}"
+          node scripts/render.mjs out_frames "$QS" --manifest plan/manifest.json --worker "${{ matrix.item }}" 2>&1 | tee "out_frames/worker_${{ matrix.item }}.log"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winton-${{ inputs.mode }}-${{ matrix.item }}
+          path: winton-669/out_frames/
+          retention-days: 3
+
+  sheet:
+    if: always() && inputs.mode == 'proof'
+    needs: [prep, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: winton-proof-*
+          path: raw_proofs
+          merge-multiple: true
+      - name: Build labeled 4x4 contact sheet
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import json, math, os
+          from PIL import Image, ImageDraw, ImageFont
+
+          shots = json.load(open("winton-669/shots.json"))["shots"]
+          cols = 4
+          rows = math.ceil(len(shots) / cols)
+          tw, th = 270, 480
+          pad, hdr = 16, 48
+          canvas = Image.new("RGB", (cols*(tw+pad)+pad, rows*(th+hdr+pad)+pad+48), (12, 14, 18))
+          draw = ImageDraw.Draw(canvas)
+          try:
+              fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
+              fs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
+          except Exception:
+              fb = fs = ImageFont.load_default()
+          draw.text((pad, 14), "THE RESCUE OF THE 669 — NICHOLAS WINTON (1939→1988) · DROP @ 39.1s", fill=(255, 214, 70), font=fb)
+          for i, s in enumerate(shots):
+              r, c = divmod(i, cols)
+              x = pad + c * (tw + pad)
+              y = 48 + pad + r * (th + hdr + pad)
+              p = os.path.join("raw_proofs", f"frame_{i:05d}.png")
+              if os.path.exists(p):
+                  canvas.paste(Image.open(p).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS), (x, y))
+              else:
+                  draw.rectangle([x, y, x+tw, y+th], fill=(55, 20, 20), outline=(210, 60, 60), width=2)
+                  draw.text((x+14, y+22), "MISSING", fill=(255, 160, 160), font=fb)
+              draw.text((x+2, y+th+4), f"{s['id']} ({s['start']:.1f}–{s['end']:.1f}s)", fill=(240, 240, 240), font=fs)
+              draw.text((x+2, y+th+22), f"{s['loc']} | {s['look']} | rain={s['rain']}", fill=(165, 190, 215), font=fs)
+          os.makedirs("sheet_out", exist_ok=True)
+          canvas.save("sheet_out/winton_proof_sheet.png")
+          print("Saved sheet_out/winton_proof_sheet.png", canvas.size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winton-proof-sheet
+          path: sheet_out/winton_proof_sheet.png
+          retention-days: 14
+
+  assemble:
+    if: inputs.mode != 'proof'
+    needs: [prep, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: winton-${{ inputs.mode }}-*
+          path: all_frames
+          merge-multiple: true
+      - name: Install ffmpeg & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-dejavu-core
+      - name: Build silent titled MP4 (music muxed locally)
+        run: |
+          mkdir -p out_video
+          W="${{ needs.prep.outputs.w }}"
+          H="${{ needs.prep.outputs.h }}"
+          FPS="${{ needs.prep.outputs.fps }}"
+          python3 winton-669/build_titles_ass.py "$W" "$H" winton-669/titles.ass
+          OUT="out_video/winton_${{ inputs.mode }}_${W}x${H}_silent.mp4"
+          CNT=$(ls -1 all_frames/frame_*.png | wc -l)
+          echo "Assembling $CNT frames at ${FPS}fps -> $OUT"
+          ffmpeg -y -framerate "$FPS" -pattern_type glob -i "all_frames/frame_*.png" \
+            -vf "subtitles='winton-669/titles.ass',format=yuv420p" \
+            -c:v libx264 -preset medium -crf 19 -movflags +faststart "$OUT"
+          ls -lh out_video/
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winton-${{ inputs.mode }}-video
+          path: out_video/
+          retention-days: 14
