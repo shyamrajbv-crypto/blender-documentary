@@ -1,5 +1,11 @@
 3d-documentary-starter-kit/pictures/
 3d-documentary-starter-kit/film_petrov/out/
+molai-forest/audio/music.m4a
+molai-forest/node_modules/
+molai-forest/textures/
+molai-forest/assets/
+molai-forest/out/
+molai-forest/proofs/
 3d-documentary-starter-kit/*.blend
 3d-documentary-starter-kit/rooms/*.blend
 3d-documentary-starter-kit/START-HERE.html
