@@ -1,8 +1,11 @@
-"""render_shot.py: runs inside Blender to build & render one 9:16 shot from shots.json.
+"""render_shot.py: runs inside Blender to build & render one 9:16 shot (or frame chunk) from shots.json.
 
 Usage:
-  blender -b --python-exit-code 1 -P film_petrov/render_shot.py -- <shot_id> <mode> [outdir]
-    mode: proof | draft | final
+  Proof still:
+    blender -b --python-exit-code 1 -P film_petrov/render_shot.py -- <shot_id> proof <outdir>
+  Chunked PNG frames (for 20-worker balanced GitHub Actions matrix):
+    blender -b --python-exit-code 1 -P film_petrov/render_shot.py -- <shot_id> draft_chunk <outdir> <step> <local_frames_csv_or_range>
+    (or via JSON manifest: --manifest <manifest.json> <worker_idx> <mode> <outdir>)
 """
 import json, math, os, runpy, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,14 +17,9 @@ import bpy
 from mathutils import Matrix, Vector
 import look, people, rooms, settings, things
 
-ARGS = sys.argv[sys.argv.index("--") + 1:]
-SHOT_ID, MODE = ARGS[0], ARGS[1]
-OUT_DIR = ARGS[2] if len(ARGS) > 2 else os.path.join(HERE, "out", MODE)
-os.makedirs(OUT_DIR, exist_ok=True)
-
 SPEC = json.load(open(os.path.join(HERE, "shots.json"), encoding="utf8"))
 FPS = int(SPEC["fps"])
-SHOT = next(s for s in SPEC["shots"] if s["id"] == SHOT_ID)
+SHOTS_BY_ID = {s["id"]: s for s in SPEC["shots"]}
 
 def living_room_setup(clip):
     objects = bpy.data.objects
@@ -52,40 +50,36 @@ def build_room(room_path):
     else:
         bpy.ops.wm.open_mainfile(filepath=full)
 
-def setup_scene():
+def setup_scene(shot, mode):
     t0 = time.time()
-    build_room(SHOT["room"])
+    build_room(shot["room"])
     S = bpy.context.scene
     S.render.fps = FPS
-    dur_s = float(SHOT["end"]) - float(SHOT["start"])
+    dur_s = float(shot["end"]) - float(shot["start"])
     total_frames = max(1, round(dur_s * FPS))
     S.frame_start = 1
     S.frame_end = total_frames
 
-    # Place character if requested
-    clip = SHOT.get("clip")
+    clip = shot.get("clip")
     if clip:
-        if SHOT.get("custom_script"):
-            script_path = os.path.join(KIT_ROOT, SHOT["custom_script"])
+        if shot.get("custom_script"):
+            script_path = os.path.join(KIT_ROOT, shot["custom_script"])
             runpy.run_path(script_path, {"bpy": bpy, "look": look, "rooms": rooms, "people": people, "Vector": Vector, "Matrix": Matrix})
-        elif SHOT["room"].endswith("free_room.blend"):
+        elif shot["room"].endswith("free_room.blend"):
             living_room_setup(clip)
-        elif SHOT["room"].endswith("office.blend") and not SHOT.get("clip_args"):
+        elif shot["room"].endswith("office.blend") and not shot.get("clip_args"):
             people.play(clip, (2.45, 2.65), "S")
         else:
-            x, y, face = SHOT["clip_args"]
+            x, y, face = shot["clip_args"]
             people.play(clip, (float(x), float(y), 0.0), face, 1, 1.0)
-        # Re-apply intended shot duration so cuts match narration exactly
         S.frame_start = 1
         S.frame_end = total_frames
 
-    # Apply mood AFTER character/script setup (never compounds because look.mood stores base watts)
-    if SHOT.get("mood"):
-        look.mood(SHOT["mood"])
+    if shot.get("mood"):
+        look.mood(shot["mood"])
 
-    # Remove existing cameras or override active camera for exact 9:16 framing
-    c = SHOT["cam"]
-    cam = look.camera(c["at"], c["aim"], c.get("lens", 32), fstop=5.6)
+    c = shot["cam"]
+    cam = look.camera(c["at"], c["aim"], c.get("lens", 36), fstop=5.6)
     cam.data.sensor_fit = "VERTICAL"
     cam.data.sensor_height = 36.0
     if "to_at" in c:
@@ -93,49 +87,74 @@ def setup_scene():
     cam.data.dof.focus_distance = (Vector(c["aim"]) - Vector(c["at"])).length
     S.camera = cam
 
-    # Configure render resolution & samples
-    if MODE == "proof":
+    if mode == "proof":
         w, h, samples = 360, 640, 28
-    elif MODE == "draft":
-        w, h, samples = 540, 960, 32
-    elif MODE == "final":
+        thresh, bounces, diff_bounces = 0.03, 8, 4
+    elif mode == "draft":
+        w, h, samples = 540, 960, 16
+        thresh, bounces, diff_bounces = 0.04, 6, 3
+    elif mode == "final":
         w, h, samples = 1080, 1920, 72
+        thresh, bounces, diff_bounces = 0.02, 8, 4
     else:
-        raise ValueError(f"Unknown mode: {MODE}")
+        raise ValueError(f"Unknown mode: {mode}")
 
     look.cycles(w, h, samples)
-    S.cycles.adaptive_threshold = 0.03 if MODE != "final" else 0.02
+    S.cycles.adaptive_threshold = thresh
+    S.cycles.max_bounces = bounces
+    S.cycles.diffuse_bounces = diff_bounces
+    S.render.image_settings.media_type = "IMAGE"
+    S.render.image_settings.file_format = "PNG"
+    S.render.use_file_extension = True
     S.render.fps = FPS
-    print(f"SHOT {SHOT_ID} | {SHOT['room']} | mood={SHOT.get('mood')} | clip={clip} | {w}x{h} @ {samples}spp | frames=1..{total_frames} | setup={time.time()-t0:.1f}s", flush=True)
+    print(f"SHOT {shot['id']} | {shot['room']} | mood={shot.get('mood')} | clip={clip} | {w}x{h} @ {samples}spp | frames=1..{total_frames} | setup={time.time()-t0:.1f}s", flush=True)
     return S
 
+def run_manifest(manifest_path, worker_idx, mode, out_dir):
+    t_all = time.time()
+    tasks = json.load(open(manifest_path, encoding="utf8"))[str(worker_idx)]
+    # Group consecutive frames by shot_id so each Blender scene is built only once per shot!
+    by_shot = {}
+    for item in tasks:
+        by_shot.setdefault(item["shot_id"], []).append(item)
+    done = 0
+    for shot_id, items in by_shot.items():
+        shot = SHOTS_BY_ID[shot_id]
+        S = setup_scene(shot, mode)
+        t_shot = time.time()
+        for item in items:
+            S.frame_set(int(item["local_frame"]))
+            out = os.path.join(out_dir, f"frame_{int(item['global_idx']):05d}.png")
+            S.render.filepath = out[:-4]  # Blender appends .png
+            bpy.ops.render.render(write_still=True)
+            done += 1
+        print(f"CHUNK {shot_id} | rendered={len(items)} | elapsed={time.time()-t_shot:.1f}s", flush=True)
+    print(f"WORKER {worker_idx} DONE | frames={done} | total={time.time()-t_all:.1f}s", flush=True)
+
 def main():
+    args = sys.argv[sys.argv.index("--") + 1:]
+    if args[0] == "--manifest":
+        _, manifest_path, worker_idx, mode, out_dir = args[:5]
+        os.makedirs(out_dir, exist_ok=True)
+        run_manifest(manifest_path, int(worker_idx), mode, out_dir)
+        return
+
+    shot_id, mode = args[0], args[1]
+    out_dir = args[2] if len(args) > 2 else os.path.join(HERE, "out", mode)
+    os.makedirs(out_dir, exist_ok=True)
+    shot = SHOTS_BY_ID[shot_id]
     t0 = time.time()
-    S = setup_scene()
-    if MODE == "proof":
-        pt = float(SHOT.get("proof_t", (float(SHOT["end"]) - float(SHOT["start"])) / 2.0))
+    S = setup_scene(shot, mode)
+    if mode == "proof":
+        pt = float(shot.get("proof_t", (float(shot["end"]) - float(shot["start"])) / 2.0))
         frame = max(1, min(S.frame_end, int(pt * FPS) + 1))
         S.frame_set(frame)
-        out = os.path.join(OUT_DIR, f"{SHOT_ID}.png")
-        S.render.image_settings.media_type = "IMAGE"
-        S.render.image_settings.file_format = "PNG"
+        out = os.path.join(out_dir, f"{shot_id}")
         S.render.filepath = out
         bpy.ops.render.render(write_still=True)
-        print(f"DEVICE {'GPU' if S.cycles.device == 'GPU' else 'CPU'} | PROOF {out} | frame={frame} | total={time.time()-t0:.1f}s", flush=True)
+        print(f"DEVICE {'GPU' if S.cycles.device == 'GPU' else 'CPU'} | PROOF {out}.png | frame={frame} | total={time.time()-t0:.1f}s", flush=True)
     else:
-        out = os.path.join(OUT_DIR, f"{SHOT_ID}.mp4")
-        S.render.image_settings.media_type = "VIDEO"
-        S.render.image_settings.file_format = "FFMPEG"
-        f = S.render.ffmpeg
-        f.format = "MPEG4"
-        f.codec = "H264"
-        f.constant_rate_factor = "MEDIUM" if MODE == "draft" else "HIGH"
-        S.frame_step = 2 if MODE == "draft" else 1
-        S.render.fps = FPS // S.frame_step
-        S.render.use_file_extension = False
-        S.render.filepath = out
-        bpy.ops.render.render(animation=True)
-        print(f"DEVICE {'GPU' if S.cycles.device == 'GPU' else 'CPU'} | VIDEO {out} | total={time.time()-t0:.1f}s", flush=True)
+        raise ValueError("Use --manifest for chunked draft/final rendering.")
 
 try:
     main()

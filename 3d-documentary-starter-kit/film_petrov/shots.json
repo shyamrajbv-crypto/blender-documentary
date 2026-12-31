@@ -37,7 +37,7 @@
       "mood": "blue night",
       "clip": null,
       "proof_t": 2.5,
-      "cam": {"at": [1.20, -1.95, 1.62], "aim": [2.25, 2.05, 0.88], "lens": 42, "to_at": [1.45, -1.35, 1.50], "to_aim": [2.35, 2.10, 0.85]},
+      "cam": {"at": [1.25, -1.55, 1.52], "aim": [2.25, 2.05, 0.80], "lens": 46, "to_at": [1.45, -1.10, 1.42], "to_aim": [2.35, 2.10, 0.78]},
       "note": "Cold blue window shadows over the room, cabinet telephone & yellow hat."
     },
     {
@@ -82,7 +82,7 @@
       "mood": "night lamp",
       "clip": "sit",
       "proof_t": 3.1,
-      "cam": {"at": [3.05, -1.80, 1.36], "aim": [1.92, 1.65, 0.82], "lens": 38, "to_at": [2.92, -1.40, 1.30], "to_aim": [1.92, 1.65, 0.80]},
+      "cam": {"at": [3.00, -1.50, 1.28], "aim": [1.92, 1.65, 0.74], "lens": 43, "to_at": [2.88, -1.15, 1.22], "to_aim": [1.92, 1.65, 0.72]},
       "note": "Petrov lowers himself into the chair during his quote."
     },
     {
@@ -93,7 +93,7 @@
       "mood": "blue night",
       "clip": null,
       "proof_t": 2.0,
-      "cam": {"at": [1.95, 1.05, 1.68], "aim": [2.30, 3.12, 1.85], "lens": 38, "to_at": [2.05, 1.35, 1.72], "to_aim": [2.30, 3.12, 1.85]},
+      "cam": {"at": [2.00, 1.30, 1.66], "aim": [2.30, 3.12, 1.72], "lens": 44, "to_at": [2.08, 1.55, 1.70], "to_aim": [2.30, 3.12, 1.74]},
       "note": "Wall clock ticking in the dark blue kitchen."
     },
     {
@@ -108,16 +108,28 @@
       "note": "Tight pause on the yellow hat & armchair shadow."
     },
     {
-      "id": "10_walk_aisle",
+      "id": "10a_walk_aisle",
       "start": 49.11,
-      "end": 56.20,
+      "end": 52.90,
       "room": "rooms/wide.json",
       "mood": "blue night",
       "clip": "walk",
       "clip_args": [-2.16, 1.4, "E"],
       "proof_t": 1.8,
-      "cam": {"at": [0.55, -2.10, 1.48], "aim": [-0.85, 1.40, 0.96], "lens": 34, "to_at": [0.85, -1.75, 1.42], "to_aim": [0.20, 1.40, 0.92]},
-      "note": "He paces across the dark wide room."
+      "cam": {"at": [0.45, -1.65, 1.36], "aim": [-0.85, 1.40, 0.88], "lens": 40, "to_at": [0.85, -1.35, 1.32], "to_aim": [0.45, 1.40, 0.86]},
+      "note": "He paces across the dark wide room (full 3.79s walk clip)."
+    },
+    {
+      "id": "10b_look_around",
+      "start": 52.90,
+      "end": 56.20,
+      "room": "rooms/wide.json",
+      "mood": "blue night",
+      "clip": "look",
+      "clip_args": [0.68, 1.4, "E"],
+      "proof_t": 1.6,
+      "cam": {"at": [1.65, -0.95, 1.38], "aim": [0.68, 1.40, 1.05], "lens": 42, "to_at": [1.55, -0.65, 1.35], "to_aim": [0.68, 1.40, 1.05]},
+      "note": "He stops and looks slowly around the empty room."
     },
     {
       "id": "11_the_call",
@@ -127,7 +139,7 @@
       "mood": "night lamp",
       "clip": "call",
       "proof_t": 2.2,
-      "cam": {"at": [3.48, -0.18, 1.30], "aim": [2.05, 1.72, 0.90], "lens": 42, "to_at": [3.30, 0.08, 1.28], "to_aim": [2.05, 1.72, 0.90]},
+      "cam": {"at": [3.42, -0.05, 1.24], "aim": [2.05, 1.72, 0.84], "lens": 45, "to_at": [3.26, 0.16, 1.22], "to_aim": [2.05, 1.72, 0.84]},
       "note": "Hero shot: receiver at left ear calling it a false alarm."
     },
     {
@@ -183,7 +195,7 @@
       "mood": "old archive",
       "clip": "rise",
       "proof_t": 2.7,
-      "cam": {"at": [2.85, -1.85, 1.38], "aim": [1.95, 1.65, 0.90], "lens": 38, "to_at": [2.60, -2.55, 1.52], "to_aim": [1.95, 1.65, 0.92]},
+      "cam": {"at": [2.80, -1.55, 1.30], "aim": [1.95, 1.65, 0.82], "lens": 44, "to_at": [2.58, -2.10, 1.42], "to_aim": [1.95, 1.65, 0.84]},
       "note": "He rises as the camera pulls slowly back into history."
     }
   ]

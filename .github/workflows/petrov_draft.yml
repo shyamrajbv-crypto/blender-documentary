@@ -1,0 +1,204 @@
+name: Petrov 9:16 Draft Render (20 Parallel Workers)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "draft (540x960 @ 12fps/16spp) | final (1080x1920 @ 24fps/72spp)"
+        type: choice
+        default: draft
+        options:
+          - draft
+          - final
+      workers:
+        description: "Number of parallel GitHub Actions workers (max 20 on free tier)"
+        type: number
+        default: 20
+
+env:
+  BLENDER_VERSION: "5.2.6"
+  BLENDER_SERIES: "5.2"
+  KIT_DIR: "3d-documentary-starter-kit"
+  KIT_URL: "https://guide.nocodehack.io/3d-documentary/3d-documentary-starter-kit.zip"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      worker_ids: ${{ steps.build.outputs.worker_ids }}
+      vfps: ${{ steps.build.outputs.vfps }}
+      width: ${{ steps.build.outputs.width }}
+      height: ${{ steps.build.outputs.height }}
+      total_frames: ${{ steps.build.outputs.total_frames }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        env:
+          MODE: ${{ inputs.mode }}
+          WORKERS: ${{ inputs.workers }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          mode = os.environ["MODE"]
+          workers = max(1, min(20, int(os.environ["WORKERS"])))
+          spec = json.load(open("3d-documentary-starter-kit/film_petrov/shots.json"))
+          fps = int(spec["fps"])
+          step = 2 if mode == "draft" else 1
+          vfps = fps // step
+          w, h = (540, 960) if mode == "draft" else (1080, 1920)
+
+          all_frames = []
+          g_idx = 0
+          for s in spec["shots"]:
+              total_local = max(1, round((float(s["end"]) - float(s["start"])) * fps))
+              for lf in range(1, total_local + 1, step):
+                  all_frames.append({"global_idx": g_idx, "shot_id": s["id"], "local_frame": lf})
+                  g_idx += 1
+
+          # Partition contiguous ranges across workers so each worker builds minimal scenes!
+          n = len(all_frames)
+          manifest = {}
+          for wi in range(workers):
+              a = (wi * n) // workers
+              b = ((wi + 1) * n) // workers
+              manifest[str(wi)] = all_frames[a:b]
+
+          os.makedirs("plan_out", exist_ok=True)
+          with open("plan_out/manifest.json", "w") as f:
+              json.dump(manifest, f)
+
+          active = [wi for wi in range(workers) if manifest[str(wi)]]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"worker_ids={json.dumps(active)}\n")
+              out.write(f"vfps={vfps}\n")
+              out.write(f"width={w}\n")
+              out.write(f"height={h}\n")
+              out.write(f"total_frames={n}\n")
+          print(f"Planned {n} frames across {len(active)} workers (~{n/len(active):.1f} frames/worker), {w}x{h} @ {vfps}fps")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: petrov-manifest
+          path: plan_out/manifest.json
+          retention-days: 3
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        worker_id: ${{ fromJson(needs.plan.outputs.worker_ids) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: petrov-manifest
+          path: plan_in
+
+      - name: Cache starter kit assets
+        id: cache-kit
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/starter-kit
+          key: starter-kit-v1
+
+      - name: Fetch starter kit assets if needed & overlay repo files
+        run: |
+          if [ "${{ steps.cache-kit.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "${{ runner.temp }}/starter-kit"
+            curl -fSL "${KIT_URL}" -o "${{ runner.temp }}/starter-kit.zip"
+            unzip -q -o "${{ runner.temp }}/starter-kit.zip" -d "${{ runner.temp }}/starter-kit"
+            rm -f "${{ runner.temp }}/starter-kit.zip"
+          fi
+          cp -rn "${{ runner.temp }}/starter-kit/3d-documentary-starter-kit/." "${KIT_DIR}/"
+
+      - name: Cache Blender 5.2
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64-v1
+
+      - name: Install Blender system deps & download Blender if needed
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libx11-6 libxi6 libxrender1 libxkbcommon0 libgl1 libsm6 libice6 \
+            libxext6 libxxf86vm1 libxfixes3 libegl1 libdbus-1-3 xz-utils
+          if [ "${{ steps.cache-blender.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "${{ runner.temp }}/blender"
+            TARBALL="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+            DOWNLOADED=0
+            for BASE in \
+              "https://mirrors.ocf.berkeley.edu/blender/release" \
+              "https://mirror.clarkson.edu/blender/release" \
+              "https://ftp.halifax.rwth-aachen.de/blender/release" \
+              "https://download.blender.org/release"; do
+              URL="${BASE}/Blender${BLENDER_SERIES}/${TARBALL}"
+              if curl -fSL --retry 2 --connect-timeout 15 "${URL}" -o "${{ runner.temp }}/${TARBALL}"; then
+                DOWNLOADED=1
+                break
+              fi
+            done
+            [ "${DOWNLOADED}" = "1" ] || exit 1
+            tar -xf "${{ runner.temp }}/${TARBALL}" -C "${{ runner.temp }}/blender" --strip-components=1
+            rm -f "${{ runner.temp }}/${TARBALL}"
+          fi
+          echo "BLENDER=${{ runner.temp }}/blender/blender" >> "$GITHUB_ENV"
+
+      - name: Render chunk worker ${{ matrix.worker_id }}
+        working-directory: ${{ env.KIT_DIR }}
+        run: |
+          mkdir -p "frames_out"
+          "$BLENDER" -b --python-exit-code 1 -P film_petrov/render_shot.py -- \
+            --manifest "${{ github.workspace }}/plan_in/manifest.json" \
+            "${{ matrix.worker_id }}" "${{ inputs.mode }}" "frames_out" 2>&1 | tee "frames_out/worker_${{ matrix.worker_id }}.log"
+          ls -1 "frames_out"/frame_*.png | wc -l
+
+      - name: Upload chunk frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: petrov-chunk-${{ matrix.worker_id }}
+          path: 3d-documentary-starter-kit/frames_out/
+          retention-days: 3
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: petrov-chunk-*
+          path: all_frames
+          merge-multiple: true
+
+      - name: Install ffmpeg & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-dejavu-core
+
+      - name: Assemble MP4 with voiceover, ambient bed & Reels captions
+        run: |
+          mkdir -p out_video
+          OUT="out_video/petrov_${{ inputs.mode }}_${{ needs.plan.outputs.width }}x${{ needs.plan.outputs.height }}.mp4"
+          python3 3d-documentary-starter-kit/film_petrov/assemble_video.py \
+            "all_frames" "${OUT}" \
+            "${{ needs.plan.outputs.width }}" "${{ needs.plan.outputs.height }}" \
+            "${{ needs.plan.outputs.vfps }}"
+          ls -lh out_video/
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "${OUT}"
+
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: petrov-${{ inputs.mode }}-video
+          path: out_video/
+          retention-days: 14
