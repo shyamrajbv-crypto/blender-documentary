@@ -14,7 +14,7 @@
       "mood": "blue night",
       "clip": "write",
       "proof_t": 2.2,
-      "cam": {"at": [3.35, -0.55, 1.80], "aim": [2.45, 2.34, 1.15], "lens": 30, "to_at": [3.10, 0.05, 1.65], "to_aim": [2.45, 2.34, 1.10]},
+      "cam": {"at": [3.25, -0.25, 1.58], "aim": [2.45, 2.34, 1.02], "lens": 40, "to_at": [3.08, 0.20, 1.48], "to_aim": [2.45, 2.34, 1.00]},
       "title": ["SERPUKHOV-15", "SEPT 26, 1983"],
       "note": "Hook: Petrov at the desk, blue night bunker mood, fading title."
     },
@@ -26,7 +26,7 @@
       "mood": "blue night",
       "clip": null,
       "proof_t": 2.2,
-      "cam": {"at": [1.32, 0.85, 1.40], "aim": [2.52, 2.75, 1.25], "lens": 30, "to_at": [1.85, 0.90, 1.42], "to_aim": [2.55, 2.75, 1.25]},
+      "cam": {"at": [1.32, 0.85, 1.32], "aim": [2.52, 2.75, 1.10], "lens": 40, "to_at": [1.85, 0.90, 1.34], "to_aim": [2.55, 2.75, 1.10]},
       "note": "Empty bunker angle sliding past the task lamp to the board."
     },
     {
@@ -37,7 +37,7 @@
       "mood": "blue night",
       "clip": null,
       "proof_t": 2.5,
-      "cam": {"at": [1.30, -3.90, 1.95], "aim": [2.35, 1.95, 1.05], "lens": 30, "to_at": [1.55, -2.90, 1.75], "to_aim": [2.45, 2.05, 1.00]},
+      "cam": {"at": [1.20, -1.95, 1.62], "aim": [2.25, 2.05, 0.88], "lens": 42, "to_at": [1.45, -1.35, 1.50], "to_aim": [2.35, 2.10, 0.85]},
       "note": "Cold blue window shadows over the room, cabinet telephone & yellow hat."
     },
     {
@@ -81,8 +81,8 @@
       "room": "free_room.blend",
       "mood": "night lamp",
       "clip": "sit",
-      "proof_t": 2.2,
-      "cam": {"at": [3.10, -2.25, 1.50], "aim": [1.92, 1.60, 0.92], "lens": 32, "to_at": [2.95, -1.75, 1.42], "to_aim": [1.92, 1.60, 0.90]},
+      "proof_t": 3.1,
+      "cam": {"at": [3.05, -1.80, 1.36], "aim": [1.92, 1.65, 0.82], "lens": 38, "to_at": [2.92, -1.40, 1.30], "to_aim": [1.92, 1.65, 0.80]},
       "note": "Petrov lowers himself into the chair during his quote."
     },
     {
@@ -93,7 +93,7 @@
       "mood": "blue night",
       "clip": null,
       "proof_t": 2.0,
-      "cam": {"at": [1.95, 0.65, 1.75], "aim": [2.30, 3.12, 1.92], "lens": 40, "to_at": [2.05, 1.05, 1.80], "to_aim": [2.30, 3.12, 1.92]},
+      "cam": {"at": [1.95, 1.05, 1.68], "aim": [2.30, 3.12, 1.85], "lens": 38, "to_at": [2.05, 1.35, 1.72], "to_aim": [2.30, 3.12, 1.85]},
       "note": "Wall clock ticking in the dark blue kitchen."
     },
     {
@@ -116,7 +116,7 @@
       "clip": "walk",
       "clip_args": [-2.16, 1.4, "E"],
       "proof_t": 1.8,
-      "cam": {"at": [0.90, -3.50, 1.70], "aim": [-0.65, 1.40, 1.00], "lens": 28, "to_at": [1.20, -2.95, 1.55], "to_aim": [0.40, 1.40, 0.95]},
+      "cam": {"at": [0.55, -2.10, 1.48], "aim": [-0.85, 1.40, 0.96], "lens": 34, "to_at": [0.85, -1.75, 1.42], "to_aim": [0.20, 1.40, 0.92]},
       "note": "He paces across the dark wide room."
     },
     {
@@ -127,7 +127,7 @@
       "mood": "night lamp",
       "clip": "call",
       "proof_t": 2.2,
-      "cam": {"at": [3.55, -0.35, 1.38], "aim": [2.05, 1.72, 0.98], "lens": 34, "to_at": [3.35, -0.05, 1.34], "to_aim": [2.05, 1.72, 0.98]},
+      "cam": {"at": [3.48, -0.18, 1.30], "aim": [2.05, 1.72, 0.90], "lens": 42, "to_at": [3.30, 0.08, 1.28], "to_aim": [2.05, 1.72, 0.90]},
       "note": "Hero shot: receiver at left ear calling it a false alarm."
     },
     {
@@ -138,7 +138,7 @@
       "mood": "blue night",
       "clip": "seated",
       "proof_t": 2.0,
-      "cam": {"at": [3.25, -0.20, 1.45], "aim": [1.98, 1.70, 0.92], "lens": 30, "to_at": [3.45, -1.35, 1.62], "to_aim": [1.98, 1.70, 0.92]},
+      "cam": {"at": [3.18, -0.25, 1.36], "aim": [1.98, 1.70, 0.85], "lens": 38, "to_at": [3.35, -1.05, 1.48], "to_aim": [1.98, 1.70, 0.85]},
       "note": "Slow pull-back as he sits motionless in the dark."
     },
     {
@@ -182,8 +182,8 @@
       "room": "free_room.blend",
       "mood": "old archive",
       "clip": "rise",
-      "proof_t": 1.6,
-      "cam": {"at": [2.85, -2.05, 1.52], "aim": [1.95, 1.65, 1.00], "lens": 30, "to_at": [2.55, -3.20, 1.75], "to_aim": [1.95, 1.65, 1.02]},
+      "proof_t": 2.7,
+      "cam": {"at": [2.85, -1.85, 1.38], "aim": [1.95, 1.65, 0.90], "lens": 38, "to_at": [2.60, -2.55, 1.52], "to_aim": [1.95, 1.65, 0.92]},
       "note": "He rises as the camera pulls slowly back into history."
     }
   ]

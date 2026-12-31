@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 
 import bpy
 from mathutils import Matrix, Vector
-import look, people, rooms, settings
+import look, people, rooms, settings, things
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 SHOT_ID, MODE = ARGS[0], ARGS[1]
