@@ -1,0 +1,190 @@
+{
+  "title": "The Man Who Didn't Pick Up The Phone",
+  "subject": "Stanislav Petrov — September 26, 1983 (Serpukhov-15)",
+  "fps": 24,
+  "duration_s": 90.5,
+  "voice_file": "film_petrov/voice.mp3",
+  "words_file": "film_petrov/voice_words.json",
+  "shots": [
+    {
+      "id": "01_hook_write",
+      "start": 0.00,
+      "end": 5.50,
+      "room": "rooms/office.blend",
+      "mood": "blue night",
+      "clip": "write",
+      "proof_t": 2.2,
+      "cam": {"at": [3.35, -0.55, 1.80], "aim": [2.45, 2.34, 1.15], "lens": 30, "to_at": [3.10, 0.05, 1.65], "to_aim": [2.45, 2.34, 1.10]},
+      "title": ["SERPUKHOV-15", "SEPT 26, 1983"],
+      "note": "Hook: Petrov at the desk, blue night bunker mood, fading title."
+    },
+    {
+      "id": "02_bunker_board",
+      "start": 5.50,
+      "end": 10.05,
+      "room": "rooms/office.blend",
+      "mood": "blue night",
+      "clip": null,
+      "proof_t": 2.2,
+      "cam": {"at": [1.32, 0.85, 1.40], "aim": [2.52, 2.75, 1.25], "lens": 30, "to_at": [1.85, 0.90, 1.42], "to_aim": [2.55, 2.75, 1.25]},
+      "note": "Empty bunker angle sliding past the task lamp to the board."
+    },
+    {
+      "id": "03_oko_room",
+      "start": 10.05,
+      "end": 15.50,
+      "room": "free_room.blend",
+      "mood": "blue night",
+      "clip": null,
+      "proof_t": 2.5,
+      "cam": {"at": [1.30, -3.90, 1.95], "aim": [2.35, 1.95, 1.05], "lens": 30, "to_at": [1.55, -2.90, 1.75], "to_aim": [2.45, 2.05, 1.00]},
+      "note": "Cold blue window shadows over the room, cabinet telephone & yellow hat."
+    },
+    {
+      "id": "04_five_missiles",
+      "start": 15.50,
+      "end": 22.37,
+      "room": "rooms/office.blend",
+      "mood": "blue night",
+      "clip": null,
+      "proof_t": 3.0,
+      "cam": {"at": [2.45, 1.65, 2.55], "aim": [2.45, 2.20, 0.75], "lens": 28, "to_at": [2.45, 1.80, 2.15], "to_aim": [2.45, 2.20, 0.75]},
+      "title": ["5 MISSILES", "REPORTED"],
+      "note": "Overhead push down onto the desk papers and yellow file."
+    },
+    {
+      "id": "05_petrov_seated",
+      "start": 22.37,
+      "end": 28.45,
+      "room": "rooms/office.blend",
+      "mood": "night lamp",
+      "clip": "seated",
+      "proof_t": 2.5,
+      "cam": {"at": [3.28, 0.05, 1.52], "aim": [2.45, 2.50, 1.12], "lens": 32, "to_at": [3.12, 0.45, 1.46], "to_aim": [2.45, 2.50, 1.12]},
+      "note": "Warm lamp isolates Petrov seated at the desk."
+    },
+    {
+      "id": "06_protocol_read",
+      "start": 28.45,
+      "end": 36.67,
+      "room": "rooms/office.blend",
+      "mood": "night lamp",
+      "clip": "read",
+      "proof_t": 3.0,
+      "cam": {"at": [1.80, 0.35, 1.48], "aim": [2.45, 2.55, 1.14], "lens": 34, "to_at": [1.92, 0.70, 1.44], "to_aim": [2.45, 2.55, 1.14]},
+      "note": "Petrov studying the orders/report in both hands."
+    },
+    {
+      "id": "07_data_armchair",
+      "start": 36.67,
+      "end": 43.00,
+      "room": "free_room.blend",
+      "mood": "night lamp",
+      "clip": "sit",
+      "proof_t": 2.2,
+      "cam": {"at": [3.10, -2.25, 1.50], "aim": [1.92, 1.60, 0.92], "lens": 32, "to_at": [2.95, -1.75, 1.42], "to_aim": [1.92, 1.60, 0.90]},
+      "note": "Petrov lowers himself into the chair during his quote."
+    },
+    {
+      "id": "08_clock_tension",
+      "start": 43.00,
+      "end": 47.32,
+      "room": "rooms/kitchen.json",
+      "mood": "blue night",
+      "clip": null,
+      "proof_t": 2.0,
+      "cam": {"at": [1.95, 0.65, 1.75], "aim": [2.30, 3.12, 1.92], "lens": 40, "to_at": [2.05, 1.05, 1.80], "to_aim": [2.30, 3.12, 1.92]},
+      "note": "Wall clock ticking in the dark blue kitchen."
+    },
+    {
+      "id": "09_yet_he_waited",
+      "start": 47.32,
+      "end": 49.11,
+      "room": "free_room.blend",
+      "mood": "blue night",
+      "clip": null,
+      "proof_t": 0.9,
+      "cam": {"at": [2.65, 0.25, 1.25], "aim": [1.92, 1.70, 0.56], "lens": 38, "to_at": [2.58, 0.45, 1.20], "to_aim": [1.92, 1.70, 0.56]},
+      "note": "Tight pause on the yellow hat & armchair shadow."
+    },
+    {
+      "id": "10_walk_aisle",
+      "start": 49.11,
+      "end": 56.20,
+      "room": "rooms/wide.json",
+      "mood": "blue night",
+      "clip": "walk",
+      "clip_args": [-2.16, 1.4, "E"],
+      "proof_t": 1.8,
+      "cam": {"at": [0.90, -3.50, 1.70], "aim": [-0.65, 1.40, 1.00], "lens": 28, "to_at": [1.20, -2.95, 1.55], "to_aim": [0.40, 1.40, 0.95]},
+      "note": "He paces across the dark wide room."
+    },
+    {
+      "id": "11_the_call",
+      "start": 56.20,
+      "end": 60.69,
+      "room": "free_room.blend",
+      "mood": "night lamp",
+      "clip": "call",
+      "proof_t": 2.2,
+      "cam": {"at": [3.55, -0.35, 1.38], "aim": [2.05, 1.72, 0.98], "lens": 34, "to_at": [3.35, -0.05, 1.34], "to_aim": [2.05, 1.72, 0.98]},
+      "note": "Hero shot: receiver at left ear calling it a false alarm."
+    },
+    {
+      "id": "12_wait_in_dark",
+      "start": 60.69,
+      "end": 64.71,
+      "room": "free_room.blend",
+      "mood": "blue night",
+      "clip": "seated",
+      "proof_t": 2.0,
+      "cam": {"at": [3.25, -0.20, 1.45], "aim": [1.98, 1.70, 0.92], "lens": 30, "to_at": [3.45, -1.35, 1.62], "to_aim": [1.98, 1.70, 0.92]},
+      "note": "Slow pull-back as he sits motionless in the dark."
+    },
+    {
+      "id": "13_minutes_cup",
+      "start": 64.71,
+      "end": 68.06,
+      "room": "rooms/kitchen.json",
+      "mood": "blue night",
+      "clip": "drink",
+      "custom_script": "rooms/drink.py",
+      "proof_t": 1.6,
+      "cam": {"at": [0.20, 0.72, 1.32], "aim": [1.55, 2.04, 1.08], "lens": 42, "to_at": [0.32, 0.92, 1.34], "to_aim": [1.55, 2.04, 1.08]},
+      "note": "Quiet pause with a cup; nothing hit."
+    },
+    {
+      "id": "14_dawn_truth",
+      "start": 68.06,
+      "end": 76.59,
+      "room": "rooms/office.blend",
+      "mood": "cold morning",
+      "clip": "screen",
+      "proof_t": 2.5,
+      "cam": {"at": [3.15, 0.15, 1.55], "aim": [2.45, 2.50, 1.15], "lens": 32, "to_at": [2.95, 0.55, 1.48], "to_aim": [2.45, 2.50, 1.12]},
+      "note": "Cold morning dawn breaks — sunlight cloud reflection explanation."
+    },
+    {
+      "id": "15_reprimand_archive",
+      "start": 76.59,
+      "end": 83.70,
+      "room": "rooms/office.blend",
+      "mood": "old archive",
+      "clip": null,
+      "proof_t": 2.5,
+      "cam": {"at": [1.55, 0.75, 1.38], "aim": [2.45, 2.25, 0.85], "lens": 30, "to_at": [2.15, 0.85, 1.36], "to_aim": [2.45, 2.25, 0.85]},
+      "note": "Warm sepia archive slide across the desk logbook and yellow file."
+    },
+    {
+      "id": "16_ending_rise",
+      "start": 83.70,
+      "end": 90.50,
+      "room": "free_room.blend",
+      "mood": "old archive",
+      "clip": "rise",
+      "proof_t": 1.6,
+      "cam": {"at": [2.85, -2.05, 1.52], "aim": [1.95, 1.65, 1.00], "lens": 30, "to_at": [2.55, -3.20, 1.75], "to_aim": [1.95, 1.65, 1.02]},
+      "note": "He rises as the camera pulls slowly back into history."
+    }
+  ]
+}

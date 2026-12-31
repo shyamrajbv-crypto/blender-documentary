@@ -1,0 +1,186 @@
+name: Petrov 9:16 Proof Frames (Parallel Matrix)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "proof | draft | final"
+        type: choice
+        default: proof
+        options:
+          - proof
+          - draft
+          - final
+      shots:
+        description: "Comma-separated shot IDs to render (empty = all 16)"
+        type: string
+        default: ""
+
+env:
+  BLENDER_VERSION: "5.2.6"
+  BLENDER_SERIES: "5.2"
+  KIT_DIR: "3d-documentary-starter-kit"
+  KIT_URL: "https://guide.nocodehack.io/3d-documentary/3d-documentary-starter-kit.zip"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: set
+        env:
+          FILTER: ${{ inputs.shots }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          spec = json.load(open("3d-documentary-starter-kit/film_petrov/shots.json"))
+          all_ids = [s["id"] for s in spec["shots"]]
+          filt = [x.strip() for x in os.environ.get("FILTER", "").split(",") if x.strip()]
+          ids = [i for i in all_ids if i in filt] if filt else all_ids
+          out = json.dumps(ids)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"matrix={out}\n")
+          print("Selected shots:", len(ids), ids)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shot_id: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache starter kit assets
+        id: cache-kit
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/starter-kit
+          key: starter-kit-v1
+
+      - name: Fetch starter kit assets if needed & overlay repo files
+        run: |
+          if [ "${{ steps.cache-kit.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "${{ runner.temp }}/starter-kit"
+            curl -fSL "${KIT_URL}" -o "${{ runner.temp }}/starter-kit.zip"
+            unzip -q -o "${{ runner.temp }}/starter-kit.zip" -d "${{ runner.temp }}/starter-kit"
+            rm -f "${{ runner.temp }}/starter-kit.zip"
+          fi
+          cp -rn "${{ runner.temp }}/starter-kit/3d-documentary-starter-kit/." "${KIT_DIR}/"
+
+      - name: Cache Blender 5.2
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64-v1
+
+      - name: Install Blender system deps & download Blender if needed
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libx11-6 libxi6 libxrender1 libxkbcommon0 libgl1 libsm6 libice6 \
+            libxext6 libxxf86vm1 libxfixes3 libegl1 libdbus-1-3 xz-utils
+          if [ "${{ steps.cache-blender.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "${{ runner.temp }}/blender"
+            TARBALL="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+            DOWNLOADED=0
+            for BASE in \
+              "https://mirrors.ocf.berkeley.edu/blender/release" \
+              "https://mirror.clarkson.edu/blender/release" \
+              "https://ftp.halifax.rwth-aachen.de/blender/release" \
+              "https://download.blender.org/release"; do
+              URL="${BASE}/Blender${BLENDER_SERIES}/${TARBALL}"
+              if curl -fSL --retry 2 --connect-timeout 15 "${URL}" -o "${{ runner.temp }}/${TARBALL}"; then
+                DOWNLOADED=1
+                break
+              fi
+            done
+            [ "${DOWNLOADED}" = "1" ] || exit 1
+            tar -xf "${{ runner.temp }}/${TARBALL}" -C "${{ runner.temp }}/blender" --strip-components=1
+            rm -f "${{ runner.temp }}/${TARBALL}"
+          fi
+          echo "BLENDER=${{ runner.temp }}/blender/blender" >> "$GITHUB_ENV"
+
+      - name: Render shot ${{ matrix.shot_id }} (${{ inputs.mode }})
+        working-directory: ${{ env.KIT_DIR }}
+        run: |
+          mkdir -p "film_petrov/out/${{ inputs.mode }}"
+          "$BLENDER" -b --python-exit-code 1 -P film_petrov/render_shot.py -- "${{ matrix.shot_id }}" "${{ inputs.mode }}" "film_petrov/out/${{ inputs.mode }}" 2>&1 | tee "film_petrov/out/${{ inputs.mode }}/${{ matrix.shot_id }}.log"
+          ls -lh "film_petrov/out/${{ inputs.mode }}"
+
+      - name: Upload shot output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: petrov-${{ inputs.mode }}-${{ matrix.shot_id }}
+          path: 3d-documentary-starter-kit/film_petrov/out/${{ inputs.mode }}/
+          retention-days: 7
+
+  sheet:
+    if: always() && inputs.mode == 'proof'
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: petrov-proof-*
+          path: raw_proofs
+          merge-multiple: true
+      - name: Build labeled 4x4 contact sheet
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import glob, json, math, os
+          from PIL import Image, ImageDraw, ImageFont
+
+          spec = json.load(open("3d-documentary-starter-kit/film_petrov/shots.json"))
+          shots = spec["shots"]
+          cols = 4
+          rows = math.ceil(len(shots) / cols)
+          tw, th = 270, 480
+          pad, hdr = 16, 46
+          canvas = Image.new("RGB", (cols * (tw + pad) + pad, rows * (th + hdr + pad) + pad + 44), (16, 18, 22))
+          draw = ImageDraw.Draw(canvas)
+          try:
+              font_b = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
+              font_s = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 13)
+          except Exception:
+              font_b = font_s = ImageFont.load_default()
+
+          draw.text((pad, 12), "STANISLAV PETROV (1983) — 9:16 PROOF FRAMES CONTACT SHEET", fill=(255, 214, 70), font=font_b)
+          for i, s in enumerate(shots):
+              r, c = divmod(i, cols)
+              x = pad + c * (tw + pad)
+              y = 44 + pad + r * (th + hdr + pad)
+              p = os.path.join("raw_proofs", f"{s['id']}.png")
+              if os.path.exists(p):
+                  im = Image.open(p).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
+                  canvas.paste(im, (x, y))
+              else:
+                  draw.rectangle([x, y, x + tw, y + th], fill=(55, 20, 20), outline=(200, 60, 60), width=2)
+                  draw.text((x + 12, y + 20), "MISSING", fill=(255, 160, 160), font=font_b)
+              draw.text((x + 2, y + th + 4), f"{s['id']}  ({s['start']:.1f}–{s['end']:.1f}s)", fill=(240, 240, 240), font=font_s)
+              draw.text((x + 2, y + th + 22), f"{s['room'].split('/')[-1]} | {s['mood']} | {s.get('clip') or 'still'}", fill=(165, 185, 210), font=font_s)
+
+          os.makedirs("sheet_out", exist_ok=True)
+          canvas.save("sheet_out/proof_contact_sheet.png")
+          # Also copy raw logs & PNGs into sheet_out summary
+          for f in glob.glob("raw_proofs/*.log"):
+              with open(f, errors="replace") as fh:
+                  lines = [l.strip() for l in fh if l.startswith(("SHOT ", "DEVICE ", "Traceback", "PROBLEM"))]
+              print(os.path.basename(f), "->", " | ".join(lines[-2:]))
+          print("Saved sheet_out/proof_contact_sheet.png", canvas.size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: petrov-proof-contact-sheet
+          path: sheet_out/proof_contact_sheet.png
+          retention-days: 14
