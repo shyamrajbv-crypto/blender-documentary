@@ -210,9 +210,9 @@ if (LOC === 'street') {
   add(new THREE.CylinderGeometry(0.018, 0.018, 0.38, 8), brassMat, -0.45, 0.96, -0.18, true, true);
   add(new THREE.CylinderGeometry(0.08, 0.20, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x265238, emissive: 0x1a4228, emissiveIntensity: 0.3, roughness: 0.35 }), -0.45, 1.15, -0.12, true, true);
   add(new THREE.SphereGeometry(0.05, 12, 10), bulbMat, -0.45, 1.11, -0.12, false, false);
-  const deskLight = new THREE.PointLight(0xffb45c, 5.8, 7, 1.7);
+  const deskLight = new THREE.PointLight(0xffb45c, 3.4, 7, 1.7);
   deskLight.position.set(-0.45, 1.08, -0.05); scene.add(deskLight);
-  flickerLights.push([deskLight, 5.8]);
+  flickerLights.push([deskLight, 3.4]);
   const bDesk = stage.addBeam({ color: [1.0, 0.74, 0.36], strength: 2.0, intensity: 0, inner: 0.32, outer: 0.95, range: 3.6, falloff: 0.10, light: false });
   bDesk.aim(V(-0.45, 1.14, -0.12), V(0.25, -1.0, 0.18)); beams.push(bDesk);
   // Soft warm bounce light so his face/suit read clearly without blooming the paper
@@ -324,7 +324,7 @@ if (LOC === 'street') {
   bGold1.aim(V(-2.2, 6.4, -7.8), V(0.15, -0.45, 0.88)); beams.push(bGold1);
   const bGold2 = stage.addBeam({ color: [1.0, 0.78, 0.44], strength: LOOK_NAME === 'goldenHour' ? 2.4 : 1.2, intensity: 0, inner: 0.18, outer: 0.52, range: 22, falloff: 0.04, light: false });
   bGold2.aim(V(2.2, 6.4, -7.8), V(-0.15, -0.45, 0.88)); beams.push(bGold2);
-  const hallGlow = new THREE.PointLight(0xffcb80, LOOK_NAME === 'goldenHour' ? 8.5 : 5.0, 22, 1.4);
+  const hallGlow = new THREE.PointLight(0xffcb80, LOOK_NAME === 'goldenHour' ? 8.5 : 11.5, 22, 1.4);
   hallGlow.position.set(0, 4.5, 2.2); scene.add(hallGlow);
 }
 
@@ -515,7 +515,7 @@ stage.onCamera(localT => {
   pos.y += handheld(globalT, 2.7, 0.012 + kick * 0.022);
   tgt.x += handheld(globalT, 4.1, 0.016);
   const fov = mix(c.fov0, c.fov1, u) - kick * 1.9;
-  const exp = LOC === 'hotel' ? 0.68 : (LOC === 'hall' ? (LOOK_NAME === 'night' ? 0.72 : 0.78) : (LOOK_NAME === 'night' ? 0.96 : 0.94));
+  const exp = LOC === 'hotel' ? 0.68 : (LOC === 'hall' ? (LOOK_NAME === 'night' ? 0.88 : 0.78) : (LOOK_NAME === 'night' ? 0.96 : 0.94));
   return { pos, target: tgt, fov, shot: 0, exposure: exp };
 });
 
