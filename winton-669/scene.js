@@ -54,30 +54,30 @@ const plasterMat = new THREE.MeshStandardMaterial({
   map: tex.concrete.map, normalMap: tex.concrete.normalMap, roughnessMap: tex.concrete.roughnessMap,
   color: 0x625a52, roughness: 0.90, metalness: 0.0,
 });
-const darkWoodMat = weathered(tex, { color: 0x4a3425, metalness: 0.04, roughness: 0.82, kind: 'rust', amount: 0.25 });
-const steelMat = weathered(tex, { color: 0x2a2f34, metalness: 0.88, roughness: 0.42, kind: 'rust', amount: 0.62 });
-const brassMat = weathered(tex, { color: 0xc29c52, metalness: 0.92, roughness: 0.28, kind: 'rust', amount: 0.15 });
-const paperMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd1, roughness: 0.85, metalness: 0.0 });
-const yellowFileMat = new THREE.MeshStandardMaterial({ color: 0xe5be3a, roughness: 0.65, metalness: 0.0 });
+const darkWoodMat = weathered(tex, { color: 0x4a3425, metalness: 0.04, roughness: 0.82, kind: 'rust', amount: 0.12 });
+const steelMat = weathered(tex, { color: 0x22262b, metalness: 0.78, roughness: 0.48, kind: 'rust', amount: 0.10 });
+const brassMat = weathered(tex, { color: 0xc29c52, metalness: 0.90, roughness: 0.30, kind: 'rust', amount: 0.08 });
+const paperMat = new THREE.MeshStandardMaterial({ color: 0xbcb3a0, roughness: 0.88, metalness: 0.0 });
+const yellowFileMat = new THREE.MeshStandardMaterial({ color: 0xdab438, roughness: 0.68, metalness: 0.0 });
 const warmWinMat = new THREE.MeshStandardMaterial({
-  color: 0xfff0d0, emissive: 0xffb866, emissiveIntensity: LOOK_NAME === 'goldenHour' ? 1.8 : 2.6, roughness: 0.25,
+  color: 0xffdfab, emissive: 0xffad55, emissiveIntensity: LOC === 'hall' ? 0.55 : (LOOK_NAME === 'goldenHour' ? 1.2 : 2.1), roughness: 0.25,
 });
 const bulbMat = new THREE.MeshStandardMaterial({
-  color: 0xffffff, emissive: 0xffc478, emissiveIntensity: LOOK_NAME === 'goldenHour' ? 5.0 : 16.0,
+  color: 0xffffff, emissive: 0xffc070, emissiveIntensity: LOC === 'hotel' ? 4.8 : (LOOK_NAME === 'goldenHour' ? 3.5 : 10.0),
 });
 const headlightMat = new THREE.MeshStandardMaterial({
-  color: 0xffffff, emissive: 0xfff1cf, emissiveIntensity: 26.0,
+  color: 0xffffff, emissive: 0xffecc2, emissiveIntensity: 9.5,
 });
-const leatherMat = weathered(tex, { color: 0x4e3222, metalness: 0.08, roughness: 0.58, kind: 'rust', amount: 0.25 });
+const leatherMat = weathered(tex, { color: 0x4e3222, metalness: 0.06, roughness: 0.62, kind: 'rust', amount: 0.10 });
 
-// ---- Ground plane (wet mirror reflections at y = 0)
+// ---- Ground plane (wet mirror reflections at y = 0 outdoors; dry polished wood indoors!)
 const gHalf = LOC === 'hotel' ? 8 : (LOC === 'hall' ? 14 : 6.0);
 const gLen = LOC === 'hotel' ? 16 : (LOC === 'hall' ? 32 : 120);
 const ground = add(
   new THREE.PlaneGeometry(gHalf * 2 + 6, gLen).rotateX(-Math.PI / 2).translate(0, 0, LOC === 'station' ? -15 : -8),
   wetGround(tex, S, {
-    wetness: LOC === 'hotel' ? 0.25 : (LOC === 'hall' ? 0.62 : 0.95),
-    puddles: LOC === 'hotel' ? 0.0 : (LOC === 'hall' ? 0.25 : (LOOK_NAME === 'goldenHour' ? 0.42 : 0.58)),
+    wetness: LOC === 'hotel' ? 0.12 : (LOC === 'hall' ? 0.32 : 0.95),
+    puddles: (LOC === 'hotel' || LOC === 'hall') ? 0.0 : (LOOK_NAME === 'goldenHour' ? 0.42 : 0.58),
     markings: false, halfWidth: gHalf, tile: 1.6,
   }),
   0, 0, 0, false, true
@@ -184,13 +184,13 @@ if (LOC === 'street') {
   add(new THREE.BoxGeometry(8.5, 4.2, 0.25), darkWoodMat, 0, 2.1, -3.4, false, true);
   add(new THREE.BoxGeometry(0.25, 4.2, 8.5), darkWoodMat, -3.6, 2.1, -0.5, false, true);
   add(new THREE.BoxGeometry(0.25, 4.2, 8.5), darkWoodMat, 3.6, 2.1, -0.5, false, true);
-  // Tall glowing rain window behind desk
-  add(new THREE.BoxGeometry(2.4, 2.4, 0.08), new THREE.MeshStandardMaterial({ color: 0x3a5a9a, emissive: 0x264682, emissiveIntensity: 2.2, roughness: 0.2 }), 0, 2.1, -3.26, false, false);
+  // Tall glowing rain window behind desk (controlled glow so zero bloom blowout)
+  add(new THREE.BoxGeometry(2.4, 2.4, 0.08), new THREE.MeshStandardMaterial({ color: 0x2b4a86, emissive: 0x1b3466, emissiveIntensity: 0.65, roughness: 0.2 }), 0, 2.1, -3.26, false, false);
   for (const mx of [-1.2, 0, 1.2]) add(new THREE.BoxGeometry(0.08, 2.5, 0.14), steelMat, mx, 2.1, -3.20, false, false);
   for (const my of [0.95, 2.1, 3.25]) add(new THREE.BoxGeometry(2.55, 0.08, 0.14), steelMat, 0, my, -3.20, false, false);
   // Window cold blue moonlight bounce
-  const winLight = new THREE.PointLight(0x6b9cff, 16, 12, 1.5);
-  winLight.position.set(0, 2.2, -2.5); scene.add(winLight);
+  const winLight = new THREE.PointLight(0x6b9cff, 4.8, 12, 1.6);
+  winLight.position.set(0, 2.2, -2.4); scene.add(winLight);
   // Oak desk exact desktop y = 0.75m for write/read/call!
   add(new THREE.BoxGeometry(2.2, 0.07, 1.05), darkWoodMat, 0, 0.715, 0.15, true, true);
   for (const [lx, lz] of [[-0.95, -0.25], [0.95, -0.25], [-0.95, 0.55], [0.95, 0.55]]) {
@@ -205,16 +205,19 @@ if (LOC === 'street') {
   // Rotary phone on desk
   add(new THREE.BoxGeometry(0.18, 0.10, 0.16), steelMat, 0.68, 0.80, -0.08, true, true);
   add(new THREE.CylinderGeometry(0.025, 0.025, 0.24, 8).rotateZ(Math.PI / 2), steelMat, 0.68, 0.87, -0.08, true, true);
-  // Warm banker desk lamp + overhead pendant + volumetric cone
-  add(new THREE.CylinderGeometry(0.09, 0.11, 0.04, 14), brassMat, -0.35, 0.77, -0.18, true, true);
-  add(new THREE.CylinderGeometry(0.018, 0.018, 0.38, 8), brassMat, -0.35, 0.96, -0.18, true, true);
-  add(new THREE.CylinderGeometry(0.08, 0.20, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x265238, emissive: 0x1a4228, emissiveIntensity: 0.4, roughness: 0.35 }), -0.35, 1.15, -0.12, true, true);
-  add(new THREE.SphereGeometry(0.06, 12, 10), bulbMat, -0.35, 1.11, -0.12, false, false);
-  const deskLight = new THREE.PointLight(0xffb45c, 24, 8, 1.5);
-  deskLight.position.set(-0.35, 1.08, -0.08); scene.add(deskLight);
-  flickerLights.push([deskLight, 24]);
-  const bDesk = stage.addBeam({ color: [1.0, 0.74, 0.36], strength: 8.5, intensity: 40, inner: 0.30, outer: 0.95, range: 4.5, falloff: 0.08, light: false });
-  bDesk.aim(V(-0.35, 1.14, -0.12), V(0.1, -1.0, 0.15)); beams.push(bDesk);
+  // Warm banker desk lamp + subtle volumetric cone
+  add(new THREE.CylinderGeometry(0.09, 0.11, 0.04, 14), brassMat, -0.45, 0.77, -0.18, true, true);
+  add(new THREE.CylinderGeometry(0.018, 0.018, 0.38, 8), brassMat, -0.45, 0.96, -0.18, true, true);
+  add(new THREE.CylinderGeometry(0.08, 0.20, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x265238, emissive: 0x1a4228, emissiveIntensity: 0.3, roughness: 0.35 }), -0.45, 1.15, -0.12, true, true);
+  add(new THREE.SphereGeometry(0.05, 12, 10), bulbMat, -0.45, 1.11, -0.12, false, false);
+  const deskLight = new THREE.PointLight(0xffb45c, 5.8, 7, 1.7);
+  deskLight.position.set(-0.45, 1.08, -0.05); scene.add(deskLight);
+  flickerLights.push([deskLight, 5.8]);
+  const bDesk = stage.addBeam({ color: [1.0, 0.74, 0.36], strength: 2.0, intensity: 0, inner: 0.32, outer: 0.95, range: 3.6, falloff: 0.10, light: false });
+  bDesk.aim(V(-0.45, 1.14, -0.12), V(0.25, -1.0, 0.18)); beams.push(bDesk);
+  // Soft warm bounce light so his face/suit read clearly without blooming the paper
+  const fillLight = new THREE.PointLight(0xffd2a0, 3.2, 8, 1.5);
+  fillLight.position.set(1.2, 1.8, 1.5); scene.add(fillLight);
   // Chair behind desk facing +Z (toward camera & desk)
   makeChair(0, -0.62, 0);
 } else if (LOC === 'station') {
@@ -225,22 +228,22 @@ if (LOC === 'street') {
     add(new THREE.BoxGeometry(8.8, 0.18, 0.22), steelMat, -0.8, 5.8, z, false, false);
   }
   add(new THREE.BoxGeometry(9.2, 0.10, 52), steelMat, -0.8, 5.92, -16, false, true);
-  // Platform hanging warm lamps
-  const lp1 = addLampPost(2.8, 1.5, -1, 4.4, 22);
-  const lp2 = addLampPost(2.8, -8.5, -1, 4.4, 20);
-  const lp3 = addLampPost(2.8, -19.0, -1, 4.4, 14);
+  // Platform hanging warm lamps (balanced volumetric cones — no white veil!)
+  const lp1 = addLampPost(2.8, 1.5, -1, 4.4, 12);
+  const lp2 = addLampPost(2.8, -8.5, -1, 4.4, 12);
+  const lp3 = addLampPost(2.8, -19.0, -1, 4.4, 8);
   for (const p of [lp1, lp2, lp3]) {
-    const b = stage.addBeam({ color: [1.0, 0.72, 0.36], strength: LOOK_NAME === 'goldenHour' ? 2.5 : 8.5, intensity: 50, inner: 0.28, outer: 0.95, range: 9.0, falloff: 0.06, light: false });
+    const b = stage.addBeam({ color: [1.0, 0.72, 0.36], strength: LOOK_NAME === 'goldenHour' ? 2.0 : 3.8, intensity: 0, inner: 0.28, outer: 0.95, range: 8.5, falloff: 0.07, light: false });
     b.aim(p, V(0, -1, 0)); beams.push(b);
   }
   // Steel tracks & sleepers along x = -2.4
   for (const rx of [-3.12, -1.68]) add(new THREE.BoxGeometry(0.08, 0.12, 110), steelMat, rx, 0.06, -24, false, true);
   for (let z = 18; z > -68; z -= 0.95) add(new THREE.BoxGeometry(2.1, 0.06, 0.22), darkWoodMat, -2.4, 0.03, z, false, true);
 
-  // Detailed Steam Locomotive + 3 glowing carriages!
+  // Detailed Steam Locomotive + 3 glowing carriages (deep soot-black iron, subtle patina!)
   trainGroup = new THREE.Group();
-  const locoMat = weathered(tex, { color: 0x1c1f22, metalness: 0.82, roughness: 0.38, kind: 'rust', amount: 0.48 });
-  const carMat = weathered(tex, { color: 0x2f3b36, metalness: 0.45, roughness: 0.56, kind: 'rust', amount: 0.35 });
+  const locoMat = weathered(tex, { color: 0x16191c, metalness: 0.72, roughness: 0.44, kind: 'rust', amount: 0.10 });
+  const carMat = weathered(tex, { color: 0x26332e, metalness: 0.35, roughness: 0.56, kind: 'rust', amount: 0.08 });
   // Boiler
   add(new THREE.CylinderGeometry(1.05, 1.05, 6.2, 20).rotateX(Math.PI / 2), locoMat, 0, 2.05, -2.6, true, true, trainGroup);
   // Smokebox front ring & funnel
@@ -255,7 +258,7 @@ if (LOC === 'street') {
   // Blazing Brass Headlamp!
   add(new THREE.CylinderGeometry(0.32, 0.36, 0.35, 18).rotateX(Math.PI / 2), brassMat, 0, 2.25, 0.85, false, false, trainGroup);
   add(new THREE.CircleGeometry(0.27, 18), headlightMat, 0, 2.25, 1.04, false, false, trainGroup);
-  const hLight = new THREE.PointLight(0xfff0cc, 32, 24, 1.3);
+  const hLight = new THREE.PointLight(0xffe8ba, 9.5, 18, 1.5);
   hLight.position.set(0, 2.25, 1.4); trainGroup.add(hLight);
   // 6 Rotating Spoked Wheels
   for (const wz of [-0.6, -2.5, -4.4]) {
@@ -282,8 +285,8 @@ if (LOC === 'street') {
   trainGroup.position.set(-2.4, 0, -8.5);
   scene.add(trainGroup);
 
-  // Volumetric locomotive headlamp cone piercing rain & steam!
-  const locoBeam = stage.addBeam({ color: [1.0, 0.92, 0.72], strength: 13.5, intensity: 0, inner: 0.06, outer: 0.30, range: 32, falloff: 0.03, light: false });
+  // Volumetric locomotive headlamp cone (controlled strength facing camera!)
+  const locoBeam = stage.addBeam({ color: [1.0, 0.90, 0.68], strength: 3.6, intensity: 0, inner: 0.05, outer: 0.26, range: 26, falloff: 0.04, light: false });
   beams.push(locoBeam);
 
   // Billowing steam particles above locomotive funnel
@@ -311,18 +314,18 @@ if (LOC === 'street') {
   addSuitcase(1.8, -1.2, 0.3, 0x523422);
   addSuitcase(1.4, -3.5, -0.25, 0x3b332c);
 } else if (LOC === 'hall') {
-  // ---- 1988 BBC Studio / Golden Auditorium Reveal!
+  // ---- 1988 BBC Studio / Golden Auditorium Reveal (crisp silhouettes, zero bloom blowout!)
   add(new THREE.BoxGeometry(18, 8.5, 0.4), darkWoodMat, 0, 4.25, -8.5, false, true);
-  // Tall glowing golden arched backlight panels
+  // Subtle warm golden arched backlight panels (emissiveIntensity=0.55 avoids blinding bloom)
   for (const wx of [-5.2, -1.8, 1.8, 5.2]) {
-    add(new THREE.BoxGeometry(2.1, 6.4, 0.12), warmWinMat, wx, 4.0, -8.2, false, false);
+    add(new THREE.BoxGeometry(1.6, 5.8, 0.12), warmWinMat, wx, 3.9, -8.2, false, false);
   }
-  const bGold1 = stage.addBeam({ color: [1.0, 0.84, 0.56], strength: LOOK_NAME === 'goldenHour' ? 12.0 : 4.0, intensity: 0, inner: 0.16, outer: 0.50, range: 26, falloff: 0.03, light: false });
-  bGold1.aim(V(-2.2, 6.5, -7.8), V(0.15, -0.45, 0.88)); beams.push(bGold1);
-  const bGold2 = stage.addBeam({ color: [1.0, 0.80, 0.48], strength: LOOK_NAME === 'goldenHour' ? 11.0 : 3.5, intensity: 0, inner: 0.16, outer: 0.52, range: 26, falloff: 0.03, light: false });
-  bGold2.aim(V(2.2, 6.5, -7.8), V(-0.15, -0.45, 0.88)); beams.push(bGold2);
-  const hallGlow = new THREE.PointLight(0xffcb80, LOOK_NAME === 'goldenHour' ? 28 : 10, 22, 1.3);
-  hallGlow.position.set(0, 4.5, 1.5); scene.add(hallGlow);
+  const bGold1 = stage.addBeam({ color: [1.0, 0.80, 0.48], strength: LOOK_NAME === 'goldenHour' ? 2.6 : 1.4, intensity: 0, inner: 0.18, outer: 0.52, range: 22, falloff: 0.04, light: false });
+  bGold1.aim(V(-2.2, 6.4, -7.8), V(0.15, -0.45, 0.88)); beams.push(bGold1);
+  const bGold2 = stage.addBeam({ color: [1.0, 0.78, 0.44], strength: LOOK_NAME === 'goldenHour' ? 2.4 : 1.2, intensity: 0, inner: 0.18, outer: 0.52, range: 22, falloff: 0.04, light: false });
+  bGold2.aim(V(2.2, 6.4, -7.8), V(-0.15, -0.45, 0.88)); beams.push(bGold2);
+  const hallGlow = new THREE.PointLight(0xffcb80, LOOK_NAME === 'goldenHour' ? 8.5 : 5.0, 22, 1.4);
+  hallGlow.position.set(0, 4.5, 2.2); scene.add(hallGlow);
 }
 
 // ---- Load free_man.blend character + outfit cloning system!
@@ -428,12 +431,14 @@ if (LOC === 'street') {
     for (let c = 0; c < cols; c++) {
       const rx = mix(-halfW, halfW, c / (cols - 1));
       const yaw = Math.atan2(-rx, 6.0) * 0.35;
-      makeChair(rx, rz, yaw);
+      // Offset chair slightly behind standing actors so calves never clip through the seat!
+      makeChair(rx, rz - 0.14, yaw);
       const cl = phase === 'seated' ? 'seated' : (phase === 'rise' ? 'rise' : 'stand');
       const dly = phase === 'rise' ? kickWave[idx % kickWave.length] : 0;
+      const zOff = phase === 'stand' ? 0.32 : (phase === 'rise' ? 0.08 : -0.10);
       spawnActor({
         outfit: CROWD_OUTFITS[idx % CROWD_OUTFITS.length],
-        clip: cl, pos: [rx, 0, rz], yaw, delay: dly, phase: idx * 0.37,
+        clip: cl, pos: [rx, 0, rz + zOff], yaw, delay: dly, phase: idx * 0.37,
         shadow: rz > -3.0,
       });
       idx++;
@@ -510,7 +515,8 @@ stage.onCamera(localT => {
   pos.y += handheld(globalT, 2.7, 0.012 + kick * 0.022);
   tgt.x += handheld(globalT, 4.1, 0.016);
   const fov = mix(c.fov0, c.fov1, u) - kick * 1.9;
-  return { pos, target: tgt, fov, shot: 0, exposure: LOOK_NAME === 'night' ? 1.15 : 1.0 };
+  const exp = LOC === 'hotel' ? 0.68 : (LOC === 'hall' ? (LOOK_NAME === 'night' ? 0.72 : 0.78) : (LOOK_NAME === 'night' ? 0.96 : 0.94));
+  return { pos, target: tgt, fov, shot: 0, exposure: exp };
 });
 
 updateScene(0);
