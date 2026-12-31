@@ -281,22 +281,73 @@ function applyGrowth(g) {
 }
 
 // 4) Vertex-colored real grass blades (3,600 tufts along the banks — no alpha halo!)
+// Bias extra density right along ±HW to organically break up the straight bank/river edge!
 {
   const r = rng(707);
   const grassGeo = grassTuft(r, 9);
   const grassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide });
   const tufts = [];
-  for (let i = 0; i < 3600; i++) {
+  for (let i = 0; i < 4400; i++) {
     const side = r() < 0.5 ? -1 : 1;
-    const x = side * (HW - 0.15 + Math.pow(r(), 1.75) * 18.0);
-    const z = mix(-52, 16, r());
+    const edgeCluster = i < 1200;
+    const x = side * (edgeCluster
+      ? (HW - 0.55 + r() * 2.1)
+      : (HW - 0.25 + Math.pow(r(), 1.65) * 19.0));
+    const z = mix(-56, 18, r());
     const y = groundY(x, z) - 0.04;
-    const sc = 0.75 + r() * 1.4;
-    const birth = mix(0.14, 0.82, r());
-    const col = new THREE.Color().setHSL(0.22 + (r() - 0.5) * 0.07, 0.25, 0.68 + r() * 0.30);
-    tufts.push({ x, y, z, ry: r() * 6.28, tx: (r() - 0.5) * 0.1, tz: (r() - 0.5) * 0.1, sx: sc, sy: sc, sz: sc, birth, col });
+    const sc = edgeCluster ? (0.95 + r() * 1.45) : (0.75 + r() * 1.4);
+    const birth = edgeCluster ? mix(0.08, 0.55, r()) : mix(0.14, 0.82, r());
+    const col = new THREE.Color().setHSL(0.22 + (r() - 0.5) * 0.07, 0.26, 0.66 + r() * 0.30);
+    tufts.push({ x, y, z, ry: r() * 6.28, tx: (r() - 0.5) * 0.14, tz: (r() - 0.5) * 0.14, sx: sc, sy: sc, sz: sc, birth, col });
   }
   addInstancedGrowth(grassGeo, grassMat, tufts, false);
+}
+
+// 5) Mossy riverbank boulders & smooth river stones breaking up the straight channel edge in all acts!
+{
+  const r = rng(808);
+  const stoneGeo = new THREE.DodecahedronGeometry(0.45, 1);
+  const stoneMat = new THREE.MeshStandardMaterial({
+    map: tex.rock.map, normalMap: tex.rock.normalMap, roughnessMap: tex.rock.roughnessMap,
+    color: 0x625a50, roughness: 0.84, metalness: 0.0,
+  });
+  const stones = new THREE.InstancedMesh(stoneGeo, stoneMat, 160);
+  stones.castShadow = true; stones.receiveShadow = true;
+  const dm = new THREE.Object3D();
+  for (let i = 0; i < 160; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const x = side * (HW - 0.85 + r() * 2.8);
+    const z = mix(-58, 16, r());
+    const sc = 0.42 + r() * 1.15;
+    dm.position.set(x, groundY(x, z) - 0.12 * sc, z);
+    dm.rotation.set(r() * 3, r() * 6.28, r() * 3);
+    dm.scale.set(sc * (0.8 + r() * 0.7), sc * (0.38 + r() * 0.32), sc * (0.8 + r() * 0.8));
+    dm.updateMatrix();
+    stones.setMatrixAt(i, dm.matrix);
+    stones.setColorAt(i, new THREE.Color().setHSL(0.08 + (r() - 0.5) * 0.04, 0.12, 0.42 + r() * 0.30));
+  }
+  if (stones.instanceColor) stones.instanceColor.needsUpdate = true;
+  scene.add(stones);
+}
+
+// 6) Hero close bamboo saplings visible right beside him in Acts 1-2 (the first seeds he planted!)
+{
+  const r = rng(1980);
+  const sapGeo = new THREE.CylinderGeometry(0.018, 0.032, 2.3, 6).translate(0, 1.12, 0);
+  const sapLeaf = makeLeafCards(5, u => 0.42 * (1 - u * 0.2), 1.0, 2.5, 0.32, 1981);
+  const sapStalks = [], sapLeaves = [];
+  for (const [cx, cz, b] of [[-1.35, -2.1, 0.01], [1.45, -2.8, 0.02], [-1.75, -3.5, 0.03], [1.95, -1.6, 0.05]]) {
+    for (let k = 0; k < 5; k++) {
+      const a = r() * 6.28, rad = r() * 0.45;
+      const x = cx + Math.cos(a) * rad, z = cz + Math.sin(a) * rad;
+      const sc = 0.65 + r() * 0.65;
+      const tx = (r() - 0.5) * 0.24, tz = (r() - 0.5) * 0.24;
+      sapStalks.push({ x, y: -0.05, z, ry: r() * 6.28, tx, tz, sx: sc, sy: sc, sz: sc, birth: b, col: new THREE.Color(0x6d8e3e) });
+      sapLeaves.push({ x, y: -0.05, z, ry: r() * 6.28, tx, tz, sx: sc, sy: sc, sz: sc, birth: b, col: new THREE.Color(0x88b24c) });
+    }
+  }
+  addInstancedGrowth(sapGeo, bambooMat, sapStalks, true);
+  addInstancedGrowth(sapLeaf, leafMat, sapLeaves, false);
 }
 
 // ---- Handcrafted Story Props (Weathered Wood, Boat, Timber Bench Seat, Lantern Posts!)
@@ -309,17 +360,17 @@ const lanternGlassMat = new THREE.MeshStandardMaterial({
 
 // Wooden weathered bench/log seat (exact height y = 0.46m for `sit`, `seated`, `rise` clips!)
 const benchGroup = new THREE.Group();
-const benchTop = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.09, 0.44), woodMat);
-benchTop.position.set(0, 0.415, 0); benchTop.castShadow = benchTop.receiveShadow = true;
+const benchTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.085, 0.48), woodMat);
+benchTop.position.set(0, 0.4175, 0); benchTop.castShadow = benchTop.receiveShadow = true;
 benchGroup.add(benchTop);
 for (const lx of [-0.42, 0.42]) {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.40, 8), woodMat);
-  leg.position.set(lx, 0.20, 0); leg.castShadow = leg.receiveShadow = true;
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.41, 8), woodMat);
+  leg.position.set(lx, 0.205, 0); leg.castShadow = leg.receiveShadow = true;
   benchGroup.add(leg);
 }
 benchGroup.visible = ['sit', 'seated', 'rise'].includes(SHOT.clip);
 scene.add(benchGroup);
-stage.contactShadow(benchGroup, { width: 1.25, length: 0.52, strength: 0.78, box: true });
+stage.contactShadow(benchGroup, { width: 1.28, length: 0.56, strength: 0.78, box: true });
 
 // Traditional Majuli wooden river boat resting on the left bank
 const boat = new THREE.Group();
@@ -388,8 +439,20 @@ for (let i = 0; i < ffCount; i++) {
 }
 const ffGeo = new THREE.BufferGeometry();
 ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+// Soft radial bokeh glow sprite so fireflies never look like square pixels
+const ffTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+  g.addColorStop(0.0, 'rgba(255,244,196,1.0)');
+  g.addColorStop(0.28, 'rgba(255,202,96,0.85)');
+  g.addColorStop(0.65, 'rgba(255,155,40,0.22)');
+  g.addColorStop(1.0, 'rgba(255,120,20,0.0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
 const ffMat = new THREE.PointsMaterial({
-  color: 0xffd27a, size: 0.09, transparent: true,
+  map: ffTex, color: 0xffd27a, size: 0.22, transparent: true,
   opacity: LOOK_NAME === 'night' && RAIN_AMT < 0.2 ? 0.92 : 0.0,
   blending: THREE.AdditiveBlending, depthWrite: false,
 });
@@ -406,9 +469,15 @@ manInner.traverse(o => {
     o.receiveShadow = true;
     for (const m of [].concat(o.material)) {
       if (m.isMeshStandardMaterial) {
-        m.envMapIntensity = 1.6;
-        // Guard against exported metallic=1 turning cloth/skin dark
-        if (m.metalness > 0.4 && !/metal|shoe/i.test(m.name)) m.metalness = 0.05;
+        m.envMapIntensity = 1.45;
+        // Guard against exported metallic=1 turning cloth/skin dark; soften knitwear specular
+        if (m.metalness > 0.4 && !/metal|shoe/i.test(m.name)) m.metalness = 0.04;
+        if (/sweater|shirt|knit/i.test(m.name) || /sweater|shirt|knit/i.test(o.name)) {
+          m.roughness = 0.94;
+          m.color.multiplyScalar(0.76);
+        } else if (/pant|trouser/i.test(m.name) || /pant|trouser/i.test(o.name)) {
+          m.roughness = 0.92;
+        }
         m.needsUpdate = true;
       }
     }
@@ -466,8 +535,10 @@ function poseAt(localT) {
   manRoot.rotation.y = (SHOT.man_yaw ?? 0) - Math.PI / 2;
 
   if (benchGroup.visible) {
+    // Rotate +90° relative to manRoot so his thighs sit cleanly across the bench front edge!
+    const yaw = manRoot.rotation.y;
     benchGroup.position.set(mx, 0, mz);
-    benchGroup.rotation.y = manRoot.rotation.y;
+    benchGroup.rotation.y = yaw + Math.PI / 2;
   }
 
   // Deterministic animation scrub
