@@ -1,0 +1,272 @@
+{
+  "_note": "The kitchen with a clear path from the doorway to the table. Use walk at (-2.16, 1.4) facing E.",
+  "wall": 0.16,
+  "slab": 0.14,
+  "rooms": {
+    "kitchen": {
+      "rect": [
+        -2.5,
+        0,
+        3.0,
+        3.2
+      ],
+      "height": 2.6,
+      "floor": [
+        "worn_planks",
+        2.0,
+        [
+          0.78,
+          0.7,
+          0.64
+        ]
+      ],
+      "walls": [
+        "painted_plaster_wall",
+        2.5,
+        [
+          0.5,
+          0.5,
+          0.46
+        ]
+      ]
+    }
+  },
+  "openings": [
+    {
+      "room": "kitchen",
+      "side": "N",
+      "at": 0.19,
+      "width": 1.0,
+      "sill": 0.9,
+      "height": 1.3,
+      "kind": "window"
+    },
+    {
+      "room": "kitchen",
+      "side": "W",
+      "at": 1.0,
+      "width": 0.8,
+      "height": 2.0,
+      "kind": "door",
+      "open": 0
+    }
+  ],
+  "cut": [
+    "kitchen.S",
+    "kitchen.roof"
+  ],
+  "things": [
+    {
+      "id": "table",
+      "make": "table",
+      "size": [
+        1.2,
+        0.8,
+        0.75
+      ],
+      "room": "kitchen",
+      "at": [
+        4.1,
+        1.4
+      ]
+    },
+    {
+      "id": "chair",
+      "model": "painted_wooden_chair_01",
+      "room": "kitchen",
+      "at": [
+        4.1,
+        2.12
+      ],
+      "face": "S"
+    },
+    {
+      "id": "empty chair",
+      "model": "painted_wooden_chair_01",
+      "room": "kitchen",
+      "at": [
+        5.05,
+        1.4
+      ],
+      "face": "W",
+      "turn": 8
+    },
+    {
+      "id": "plate",
+      "make": "soup plate",
+      "on": "table",
+      "at": [
+        0,
+        0.24
+      ]
+    },
+    {
+      "id": "yellow plate",
+      "make": "soup plate",
+      "yellow": true,
+      "on": "table",
+      "at": [
+        0.42,
+        0
+      ]
+    },
+    {
+      "id": "glass",
+      "make": "glass",
+      "on": "table",
+      "at": [
+        -0.3,
+        -0.02
+      ]
+    },
+    {
+      "id": "bread",
+      "make": "bread",
+      "on": "table",
+      "at": [
+        -0.1,
+        -0.15
+      ]
+    },
+    {
+      "id": "lamp",
+      "make": "pendant",
+      "cord": 0.62,
+      "room": "kitchen",
+      "hang": [
+        4.1,
+        1.4,
+        1.8
+      ]
+    },
+    {
+      "id": "clock",
+      "model": "wall_clock",
+      "room": "kitchen",
+      "wall": "N",
+      "along": 4.8,
+      "z": 1.95
+    }
+  ],
+  "lamps": {
+    "over the table (warm)": {
+      "at": [
+        1.6,
+        1.4,
+        1.84
+      ],
+      "to": [
+        1.6,
+        1.4,
+        0
+      ],
+      "watt": 26,
+      "color": [
+        1,
+        0.76,
+        0.5
+      ],
+      "size": 0.3
+    },
+    "soft fill": {
+      "at": [
+        1.5,
+        1.5,
+        2.54
+      ],
+      "to": [
+        1.5,
+        1.5,
+        0
+      ],
+      "watt": 14,
+      "color": [
+        1,
+        0.8,
+        0.58
+      ],
+      "size": 2.0
+    },
+    "window (cold)": {
+      "at": [
+        -1.78,
+        3.8,
+        1.75
+      ],
+      "to": [
+        -0.2,
+        1.3,
+        1.1
+      ],
+      "watt": 200,
+      "color": [
+        0.4,
+        0.63,
+        1
+      ],
+      "size": 1.0
+    },
+    "hall": {
+      "at": [
+        -1.6,
+        1.1,
+        2.4
+      ],
+      "to": [
+        -1.5,
+        1.3,
+        0.5
+      ],
+      "watt": 18,
+      "size": 1,
+      "color": [
+        1,
+        0.72,
+        0.48
+      ]
+    },
+    "bounce": {
+      "at": [
+        0.65,
+        0.25,
+        1.9
+      ],
+      "to": [
+        -0.5,
+        1.4,
+        1
+      ],
+      "watt": 16,
+      "color": [
+        1,
+        0.87,
+        0.72
+      ],
+      "size": 1.5
+    }
+  },
+  "camera": {
+    "from": [
+      1.1,
+      -3.6,
+      1.6
+    ],
+    "looking_at": [
+      -0.7,
+      1.5,
+      0.9
+    ],
+    "to": [
+      1.9,
+      -3.15,
+      1.34
+    ],
+    "to_looking_at": [
+      1.06,
+      1.45,
+      0.95
+    ],
+    "lens": 42,
+    "seconds": 3.7916666666666665
+  }
+}

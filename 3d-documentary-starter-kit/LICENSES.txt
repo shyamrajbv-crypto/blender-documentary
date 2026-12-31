@@ -1,0 +1,67 @@
+3D DOCUMENTARY STARTER KIT by NoCodeHack (youtube.com/@nocodehack)
+
+THE CODE: kit.py and rooms/drink.py and everything in the folder kit
+GNU General Public License, version 3 or later: https://www.gnu.org/licenses/gpl-3.0.html
+You may use it, change it and give it on. If you give the code on, it stays under the same licence. It comes without any warranty.
+Your films, pictures, stories and room plans are yours. You may use them for anything, also for money.
+
+THE ROOMS, STORIES AND GUIDE
+free_room.blend, rooms/office.blend, rooms/kitchen.json, rooms/wide.json, the stories, texts and prompts
+CC0 1.0: free for everything, no name needed. https://creativecommons.org/publicdomain/zero/1.0/
+
+THE FREE ROOM: all models and surfaces in it are from Poly Haven (https://polyhaven.com), licence CC0 1.0:
+free for everything, also for money, no name needed. https://polyhaven.com/license
+
+MODELS
+- Book Encyclopedia Set 01, by John Malcolm, https://polyhaven.com/a/book_encyclopedia_set_01
+- Ceramic Vase 01, by James Ray Cock, https://polyhaven.com/a/ceramic_vase_01
+- Dining Chair 02, by James Ray Cock, https://polyhaven.com/a/dining_chair_02
+- Drawer Cabinet, by Ulan Cabanilla, https://polyhaven.com/a/drawer_cabinet
+- Fishermans Hat, by PierreB3D, https://polyhaven.com/a/fishermans_hat
+- Hanging Picture Frame 02, by James Ray Cock, https://polyhaven.com/a/hanging_picture_frame_02
+- Modern Arm Chair 01, by Vibrant Nordic, https://polyhaven.com/a/modern_arm_chair_01
+- Side Table 01, by James Ray Cock, https://polyhaven.com/a/side_table_01
+- Tea Set 01, by James Ray Cock (texturing), Rico Cilliers (modeling), Jurita Burger (graphic design), https://polyhaven.com/a/tea_set_01
+
+SURFACES
+- Dirty Carpet, by Rohit Seervi, https://polyhaven.com/a/dirty_carpet
+- Herringbone Parquet, by Jenelle van Heerden (Processing), Sergej Majboroda (Photography), https://polyhaven.com/a/herringbone_parquet
+- Old Linoleum Flooring 01, by Charlotte Baglioni, https://polyhaven.com/a/old_linoleum_flooring_01
+- Painted Plaster Wall, by Amal Kumar, https://polyhaven.com/a/painted_plaster_wall
+- Plastered Wall 04, by Rob Tuytel, https://polyhaven.com/a/plastered_wall_04
+- Rough Linen, by colormass (Photography), Rico Cilliers (Processing), https://polyhaven.com/a/rough_linen
+
+MADE FROM NUMBERS BY OUR OWN CODE, also CC0
+- house, window, door, curtains, carpet shape, lamp, telephone, letter, coat hooks
+
+Changed by us: colours taken down, the hat is yellow now, some surfaces made smaller.
+Titles and office lettering use Blender's built-in Bfont. No separate font file is needed.
+The captions in the four-light comparison use Inter SemiBold, SIL Open Font License 1.1.
+Only the rendered image is included.
+
+THE OFFICE includes these Poly Haven models and surfaces, CC0 1.0.
+metal_office_desk, desk_lamp_arm_01, painted_wooden_chair_01, clipboard,
+stationery_supplies, cassette_player, oak_veneer_02, painted_plaster_wall, worn_planks.
+We adjusted sizes, textures and materials. The board, thread, city, blinds, radiator,
+shelves, binders, papers and yellow file are original shapes. The photographs are
+stills from this kit. These additions are also CC0 1.0.
+
+THE KITCHEN includes compact local copies of these Poly Haven assets, CC0 1.0.
+painted_wooden_chair_01, wall_clock, oak_veneer_02, painted_plaster_wall, worn_planks
+We reduced the texture sizes for this download.
+
+THE MAN in free_man.blend
+- MakeHuman hm08 body, skeleton, short02 hair and shoes04 from MakeHuman via MPFB2.
+  CC0 1.0. MakeHuman contributors including Data Collection AB, Joel Palmius and Jonas Hauquier.
+  The head was smoothed and the neck, colours and materials adapted for this film style.
+- Sweater_Fisherman and Pants_Wool by MRT, CC0 under the headers in the
+  toigo_fisherman_sweater and toigo_wool_pants garment files (shirts01 and pants01).
+- Telephone with receiver and cord, cup, letter, phone, paper and pen by NoCodeHack, CC0 1.0.
+- The twelve shots use poses and motion generated with NVIDIA Kimodo, adapted to
+  this skeleton with hand animation and a newly timed walk. They are saved as
+  ordinary Blender actions. You may use and redistribute these baked
+  movements. The model weights are separate and governed by the NVIDIA Open Model License.
+  https://github.com/nv-tlabs/kimodo
+
+TOOLS
+Blender (GPL) includes Python. The optional recording transcription uses faster-whisper (MIT).
